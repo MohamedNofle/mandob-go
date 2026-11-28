@@ -14,8 +14,8 @@ COPY packages/api-contracts/package.json packages/api-contracts/
 RUN pnpm install --frozen-lockfile
 
 COPY . .
-RUN pnpm --filter @mandob-go/api build \
- && pnpm --filter @mandob-go/api db:generate
+RUN pnpm --filter @mandob-go/api db:generate \
+ && pnpm --filter @mandob-go/api build
 
 # ---- Runtime stage ----
 FROM node:20-alpine AS runtime
