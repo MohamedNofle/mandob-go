@@ -1,0 +1,6 @@
+# Copy to android/key.properties and fill in your release keystore.
+# NEVER commit key.properties or the keystore (.jks/.keystore).
+storePassword=CHANGE_ME
+keyPassword=CHANGE_ME
+keyAlias=mandob-go
+storeFile=../upload-keystore.jks

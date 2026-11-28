@@ -1,0 +1,11 @@
+DROP INDEX IF EXISTS devices_device_identifier_key;
+DROP INDEX IF EXISTS representatives_employee_code_key;
+DROP INDEX IF EXISTS drivers_phone_key;
+DROP INDEX IF EXISTS drivers_employee_code_key;
+DROP INDEX IF EXISTS vehicles_plate_normalized_key;
+DROP INDEX IF EXISTS orders_order_number_key;
+DROP INDEX IF EXISTS trips_trip_number_key;
+DROP INDEX IF EXISTS delivery_events_idempotency_key_key;
+DROP INDEX IF EXISTS documents_storage_key_key;
+DROP INDEX IF EXISTS messages_idempotency_key_key;
+DROP INDEX IF EXISTS sync_operations_operation_id_key;

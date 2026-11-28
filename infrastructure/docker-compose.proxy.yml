@@ -1,0 +1,25 @@
+# Usage:
+#   docker compose -f infrastructure/docker-compose.prod.yml \
+#                  -f infrastructure/docker-compose.proxy.yml up -d --build
+services:
+  caddy:
+    image: caddy:2-alpine
+    container_name: mandob_go_caddy
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - mandob_caddy_data:/data
+      - mandob_caddy_config:/config
+
+volumes:
+  mandob_caddy_data:
+    driver: local
+  mandob_caddy_config:
+    driver: local

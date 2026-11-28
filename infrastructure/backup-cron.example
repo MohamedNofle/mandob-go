@@ -1,0 +1,3 @@
+# Mandob GO — nightly backup (host crontab).
+# Copy to /etc/cron.d/mandob-go-backup and adjust paths.
+# 15 2 * * * root cd /opt/mandob-go && PGHOST=127.0.0.1 PGPORT=5432 PGUSER=mandob_user PGPASSWORD=CHANGE_ME POSTGRES_DB=mandob_go ./infrastructure/backup.sh /var/backups/mandob-go >> /var/log/mandob-go-backup.log 2>&1

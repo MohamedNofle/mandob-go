@@ -1,0 +1,25 @@
+{
+  "name": "mandob-go",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mandob GO — Independent Self-Hosted Distribution Operations Management System",
+  "author": "Mohamed Nofle",
+  "packageManager": "pnpm@9.0.0",
+  "scripts": {
+    "db:generate": "pnpm --filter @mandob-go/api db:generate",
+    "db:migrate": "pnpm --filter @mandob-go/api db:migrate",
+    "db:migrate:deploy": "pnpm --filter @mandob-go/api db:migrate:deploy",
+    "db:seed": "pnpm --filter @mandob-go/api db:seed",
+    "db:validate": "pnpm --filter @mandob-go/api db:validate",
+    "format": "prettier --write \"**/*.{ts,tsx,js,json,md,prisma}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,json,md,prisma}\""
+  },
+  "devDependencies": {
+    "prettier": "^3.3.3",
+    "typescript": "^5.6.3"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  }
+}

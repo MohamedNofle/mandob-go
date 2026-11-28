@@ -1,0 +1,37 @@
+# Free, self-hosted S3-compatible object storage (MinIO).
+# Usage:
+#   docker compose -f infrastructure/docker-compose.prod.yml \
+#                  -f infrastructure/docker-compose.storage.yml up -d
+services:
+  minio:
+    image: minio/minio:RELEASE.2024-09-13T20-26-02Z
+    container_name: mandob_minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-mandob}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?set MINIO_ROOT_PASSWORD}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - mandob_minio_data:/data
+
+  minio-init:
+    image: minio/mc:RELEASE.2024-09-13T20-26-02Z
+    depends_on:
+      - minio
+    entrypoint: >
+      /bin/sh -c "
+      until /usr/bin/mc alias set local http://minio:9000 $${MINIO_ROOT_USER} $${MINIO_ROOT_PASSWORD}; do sleep 2; done;
+      /usr/bin/mc mb --ignore-existing local/$${MINIO_BUCKET:-mandob-documents};
+      /usr/bin/mc anonymous set none local/$${MINIO_BUCKET:-mandob-documents};
+      "
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-mandob}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?set MINIO_ROOT_PASSWORD}
+      MINIO_BUCKET: ${MINIO_BUCKET:-mandob-documents}
+
+volumes:
+  mandob_minio_data:
+    driver: local

@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mandob GO</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" />
+<style>
+:root{--bg:#eef2f4;--card:#fff;--card-2:#f4f7f8;--border:#d8e0e4;--text:#14262e;--muted:#566a74;--accent:#0b6e69;--accent-strong:#085550;--side:#10303a;--signal:#f2b21b;--error:#b3261e;--ok:#1d7a3a;font-family:'IBM Plex Sans Arabic',system-ui,'Segoe UI',Tahoma,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.6;-webkit-font-smoothing:antialiased}
+input,select,button{font-family:inherit}
+.muted{color:var(--muted);font-size:.9rem}
+.error,.ok{padding:.55rem .8rem;border-radius:8px;margin:.5rem 0;font-size:.9rem}
+.error{background:#fdecea;color:var(--error)}.ok{background:#e6f4ea;color:var(--ok)}
+.ok-text{color:var(--ok)}.err-text{color:var(--error)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.25rem;min-width:0}
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:1rem;background:var(--side)}
+.login-card{width:min(380px,100%);display:flex;flex-direction:column;gap:.8rem;padding:2rem;border-top:5px solid var(--signal)}
+.login-card h1{margin:0;font-size:1.8rem}.login-card p{margin:0}
+label{display:flex;flex-direction:column;gap:.3rem;font-size:.85rem;color:var(--muted)}
+input,select{min-height:42px;padding:.45rem .75rem;border-radius:8px;border:1px solid #bcc8ce;background:#fff;color:var(--text);font-size:.95rem;max-width:100%}
+button{min-height:42px;padding:.45rem 1rem;border-radius:8px;border:1px solid transparent;background:var(--accent);color:#fff;font-size:.9rem;font-weight:600;cursor:pointer}
+button:hover{background:var(--accent-strong)}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--signal);outline-offset:1px}
+button.ghost{background:#fff;color:var(--accent);border-color:#bcc8ce}button.ghost:hover{background:var(--card-2);border-color:var(--accent)}
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}
+.sidebar{background:var(--side);padding:1.1rem .75rem}
+.brand{font-weight:700;font-size:1.25rem;padding:0 .75rem 1rem;color:#fff}
+.nav-item{display:block;width:100%;text-align:start;background:transparent;color:#c3d5da;margin-bottom:.2rem;font-weight:500;border:0;border-inline-start:4px solid transparent}
+.nav-item:hover{background:#ffffff14;color:#fff}.nav-item.active{background:#ffffff1f;color:#fff;border-inline-start-color:var(--signal)}
+.main{padding:1.25rem 1.5rem;min-width:0}.topbar{display:flex;justify-content:space-between;align-items:center;gap:.75rem;margin-bottom:1.1rem}
+.topbar strong{font-size:1.35rem}
+.stack,.dash{display:flex;flex-direction:column;gap:1rem}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:.85rem 1.1rem;display:flex;flex-direction:column}
+.stat span{color:var(--muted);font-size:.9rem}.stat strong{font-size:1.9rem;line-height:1.3;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;align-items:start}
+.row{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}.row-between,.modal-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap}
+.form{display:flex;flex-direction:column;gap:.7rem;margin-top:.75rem}.form.row{flex-direction:row;align-items:flex-end}
+h3{margin:0 0 .25rem;font-size:1.05rem}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;margin-top:.5rem}
+th,td{text-align:start;padding:.6rem;border-bottom:1px solid var(--border);font-size:.9rem}
+th{color:var(--muted);font-weight:600;background:var(--card-2)}
+tbody tr:hover{background:var(--card-2)}
+.badge{display:inline-block;padding:.05rem .65rem;border-radius:999px;background:#e8edf0;color:#37474f;font-size:.8rem;font-weight:600;white-space:nowrap}
+.badge[data-s="PENDING"],.badge[data-s="POSTPONED"]{background:#fff0c7;color:#735000}
+.badge[data-s="IN_PROGRESS"]{background:#dcebfb;color:#134f8c}
+.badge[data-s="DELIVERED"]{background:#dcf1e2;color:#17622f}
+.badge[data-s="REJECTED"],.badge[data-s="RETURNED"]{background:#fbe0de;color:#97201a}
+.modal{position:fixed;inset:0;background:#0a1c2299;display:grid;place-items:center;z-index:50;padding:1rem}
+.modal-card{width:min(560px,95vw);max-height:90vh;overflow:auto}
+.chat-list{display:flex;flex-direction:column;gap:.4rem;max-height:340px;overflow:auto;margin-bottom:.75rem}
+.chat-row{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;padding:.5rem .7rem;border-radius:10px;background:var(--card-2)}
+@media (max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:700px){.shell{display:block}.sidebar{padding:.6rem}.brand{padding-bottom:.4rem}.sidebar nav{display:flex;overflow-x:auto;gap:.25rem}.nav-item{width:auto;white-space:nowrap;border-inline-start:0;border-bottom:3px solid transparent}.nav-item.active{border-bottom-color:var(--signal)}.main{padding:1rem}.form.row{flex-direction:column;align-items:stretch}}
+
+/* calm theme */
+:root{--bg:#f7f8f7;--card:#fff;--card-2:#f3f6f4;--border:#e8ecea;--text:#2f3b38;--muted:#68756f;--accent:#47705f;--accent-strong:#395c4e}
+body{line-height:1.7}
+.card,.stat{border-radius:16px;box-shadow:0 1px 3px #2f3b380a}
+.card{padding:1.5rem}.stat{padding:1.1rem 1.3rem}
+.stat strong{font-weight:600;font-size:1.75rem}
+.main{padding:2rem 2.25rem}.topbar{margin-bottom:1.75rem}.topbar strong{font-weight:600}
+.stack,.dash,.cards,.grid{gap:1.25rem}
+.sidebar{background:#fff;border-inline-end:1px solid var(--border);padding:1.5rem .9rem}
+.brand{color:var(--accent)}
+.nav-item{color:var(--muted);border:0;border-radius:10px;margin-bottom:.35rem}
+.nav-item:hover{background:var(--card-2);color:var(--text)}
+.nav-item.active{background:#e7f0eb;color:var(--accent-strong);font-weight:600}
+.login-wrap{background:var(--bg)}.login-card{border-top:1px solid var(--border);padding:2.25rem}
+input,select{border-color:#d5ddd9;border-radius:10px}
+button{border-radius:10px;font-weight:500}
+button.ghost{border-color:#d5ddd9}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+th{background:transparent;font-weight:500;font-size:.82rem}
+th,td{padding:.8rem .6rem;border-bottom-color:#eef1ef}
+tbody tr:last-child td{border-bottom:0}
+.badge{font-weight:500}
+@media (max-width:700px){.main{padding:1rem}.sidebar{padding:.6rem;border-inline-end:0;border-bottom:1px solid var(--border)}.nav-item{border:0}.nav-item.active{border:0}.card{padding:1rem}}
+.icon{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.nav-item{display:flex;align-items:center;gap:.7rem}
+.stat .icon{color:var(--accent);width:24px;height:24px;margin-bottom:.4rem}
+
+/* brand identity */
+:root{--brand:#47705f;--brand-2:#2f5147;--brand-soft:#e7f0eb;--signal:#d9a441}
+.brand{display:flex;align-items:center;gap:.6rem;font-weight:700;font-size:1.2rem;letter-spacing:.2px}
+.brand-mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--brand),var(--brand-2));display:grid;place-items:center;color:#fff;flex:none}
+.brand-mark svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.topbar{border-bottom:1px solid var(--border);padding-bottom:.9rem}
+.login-card{border-top:4px solid var(--brand)}
+.login-card h1{color:var(--brand)}
+.nav-item.active{background:var(--brand-soft);color:var(--brand-2)}
+.stat strong{color:var(--brand-2)}
+.badge[data-s="DELIVERED"]{background:#dcf1e2;color:#17622f}
+button.ghost:hover{border-color:var(--brand);color:var(--brand-2)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const API = 'http://localhost:3000/api/v1';
+const TOKEN_KEY='mandob_token', REFRESH_KEY='mandob_refresh', LANG_KEY='mandob_lang', MSG_INT='mandob_msg_interval';
+let token=localStorage.getItem(TOKEN_KEY), refreshToken=localStorage.getItem(REFRESH_KEY);
+let lang=localStorage.getItem(LANG_KEY)==='en'?'en':'ar';
+let profile=null, page='dashboard', msgTimer=null, companies=[];
+const t=(ar,en)=>lang==='ar'?ar:en;
+function applyLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';localStorage.setItem(LANG_KEY,lang);}
+function msgInterval(){const n=Number(localStorage.getItem(MSG_INT));return Number.isFinite(n)&&n>=2?n:5;}
+
+async function raw(method,path,body){
+  const headers={}; if(!(body instanceof FormData)) headers['Content-Type']='application/json';
+  if(token) headers.Authorization='Bearer '+token;
+  const res=await fetch(API+path,{method,headers,body:body===undefined?undefined:(body instanceof FormData?body:JSON.stringify(body))});
+  return res;
+}
+async function tryRefresh(){
+  if(!refreshToken) return false;
+  try{const r=await fetch(API+'/auth/refresh',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({refreshToken})});const j=await r.json();if(!r.ok||!j.success||!j.data||!j.data.accessToken)return false;token=j.data.accessToken;refreshToken=j.data.refreshToken||refreshToken;localStorage.setItem(TOKEN_KEY,token);localStorage.setItem(REFRESH_KEY,refreshToken);return true;}catch(e){return false;}
+}
+async function req(method,path,body){
+  let res=await raw(method,path,body);
+  if(res.status===401 && await tryRefresh()) res=await raw(method,path,body);
+  const j=await res.json();
+  if(!res.ok||!j.success){ if(res.status===401){token=null;refreshToken=null;localStorage.removeItem(TOKEN_KEY);localStorage.removeItem(REFRESH_KEY);} throw new Error((j.error&&j.error.message)||('HTTP '+res.status)); }
+  return j;
+}
+async function list(path){const j=await req('GET',path);return {items:j.data||[],pagination:(j.meta&&j.meta.pagination)||{page:1,limit:0,total:0,totalPages:1}};}
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const NAV=[
+  ['dashboard','لوحة التحكم','Dashboard'],
+  ['employees','الموظفون','Employees'],
+  ['fleet','الأسطول','Fleet'],
+  ['orders','الطلبات','Orders'],
+  ['trips','الرحلات','Trips'],
+  ['messages','الرسائل','Messages'],
+  ['files','مركز الملفات','Files Hub'],
+  ['reports','التقارير','Reports'],
+  ['audit','سجل التدقيق','Audit Logs'],
+  ['settings','الإعدادات','Settings'],
+  ['users','المستخدمون','Users'],
+  ['companies','الشركات','Companies'],
+];
+const STATUS={PENDING:['قيد الانتظار','Pending'],IN_PROGRESS:['جارٍ التنفيذ','In progress'],DELIVERED:['تم التسليم','Delivered'],REJECTED:['مرفوض','Rejected'],POSTPONED:['مؤجل','Postponed'],RETURNED:['مرتجع','Returned']};
+const statusName=s=>STATUS[s]?t(...STATUS[s]):String(s==null?'':s);
+const badge=s=>`<span class="badge" data-s="${esc(s)}">${esc(statusName(s))}</span>`;
+const ICONS={
+dashboard:'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
+employees:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-8 12-8 12 0M16 5a3 3 0 010 6M18 15c2 1 3 2 3 5"/>',
+fleet:'<path d="M3 6h11v11H3zM14 10h4l3 3v4h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
+orders:'<path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/>',
+trips:'<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h8a3 3 0 000-6H8a3 3 0 010-6h8"/>',
+messages:'<path d="M4 5h16v11H10l-6 4z"/>',
+files:'<path d="M3 6h6l2 2h10v11H3z"/>',
+reports:'<path d="M4 20h16M7 16v-5M12 16V5M17 16V9"/>',
+audit:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
+settings:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+ users:'<circle cx="12" cy="8" r="4"/><path d="M4 20c0-8 16-8 16 0"/>',
+ companies:'<path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M9 17h1M14 17h1"/>',
+done:'<circle cx="12" cy="12" r="8"/><path d="M8 12l3 3 5-6"/>',
+device:'<path d="M7 3h10v18H7zM11 18h2"/>'};
+const icon=k=>`<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>`;
+function can(perm){return !profile|| (profile.permissions||[]).includes(perm);}
+function navAllowed(key){const m={employees:'workforce.read',fleet:'vehicles.read',orders:'orders.read',trips:'trips.read',messages:'messages.read_write',files:'documents.read',reports:'reports.read',audit:'audit.read',settings:'system.manage',users:'users.read',companies:'companies.manage'};return !m[key]||can(m[key]);}
+
+function companyName(id){const c=companies.find(x=>x.id===id);return c?c.name:(id?String(id).slice(0,8):'—');}
+function companySwitcher(){
+  if(!profile) return '';
+  if(!can('companies.manage')) return `<span class="badge">${esc(companyName(profile.companyId))}</span>`;
+  return `<select id="companySwitch" title="${t('تبديل الشركة','Switch company')}">${companies.map(c=>`<option value="${c.id}" ${c.id===profile.companyId?'selected':''}>${esc(c.name)}${c.isActive?'':' ('+t('معطلة','inactive')+')'}</option>`).join('')}</select>`;
+}
+function shell(){
+  const items=NAV.filter(n=>navAllowed(n[0])).map(n=>`<button class="nav-item ${page===n[0]?'active':''}" data-page="${n[0]}">${icon(n[0])}<span>${t(n[1],n[2])}</span></button>`).join('');
+  const title=(NAV.find(n=>n[0]===page)||['','',''])[lang==='ar'?1:2];
+  return `<div class="shell">
+    <aside class="sidebar"><div class="brand"><span class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></span><span>${t('ماندوب جو','Mandob GO')}</span></div><nav>${items}</nav></aside>
+    <main class="main"><header class="topbar"><div><strong>${esc(title)}</strong>${profile?`<span class="muted"> — ${esc(profile.name)} (${esc(profile.roleCode)})</span>`:''}</div>
+    <div class="row">${companySwitcher()}<button class="ghost" id="logout">${t('خروج','Logout')}</button></div></header><div class="content" id="content"></div></main></div>`;
+}
+
+function loginView(){
+  return `<div class="login-wrap"><form class="card login-card" id="loginForm">
+    <h1>${t('ماندوب جو','Mandob GO')}</h1><p class="muted">${t('تطبيق المشرف','Supervisor Desktop')}</p>
+    <label>${t('اسم المستخدم أو الهاتف','Username or phone')}<input name="identifier" required></label>
+    <label>${t('كلمة المرور','Password')}<input name="password" type="password" required></label>
+    <div id="loginErr"></div><button type="submit">${t('تسجيل الدخول','Sign in')}</button>
+  </form></div>`;
+}
+
+function bindLogin(){
+  const f=document.getElementById('loginForm');
+  f.onsubmit=async e=>{e.preventDefault();const fd=new FormData(f);try{const j=await req('POST','/auth/login',{identifier:fd.get('identifier'),password:fd.get('password')});token=j.data.accessToken;refreshToken=j.data.refreshToken||null;localStorage.setItem(TOKEN_KEY,token);if(refreshToken)localStorage.setItem(REFRESH_KEY,refreshToken);await boot();}catch(err){document.getElementById('loginErr').innerHTML=`<div class="error">${esc(err.message)}</div>`;}};
+}
+
+async function boot(){
+  applyLang();
+  if(!token){document.getElementById('app').innerHTML=loginView();bindLogin();return;}
+  try{const me=await req('GET','/auth/me');profile=me.data;}catch(e){token=null;refreshToken=null;localStorage.removeItem(TOKEN_KEY);localStorage.removeItem(REFRESH_KEY);document.getElementById('app').innerHTML=loginView();bindLogin();return;}
+  if(can('companies.manage')){try{companies=(await list('/companies?page=1&limit=100')).items;}catch(e){companies=[];}}
+  renderShell();
+}
+function renderShell(){
+  document.getElementById('app').innerHTML=shell();
+  document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{page=b.dataset.page;renderShell();});
+  document.getElementById('logout').onclick=async()=>{try{await req('POST','/auth/logout');}catch(e){}token=null;refreshToken=null;localStorage.removeItem(TOKEN_KEY);localStorage.removeItem(REFRESH_KEY);profile=null;page='dashboard';document.getElementById('app').innerHTML=loginView();bindLogin();};
+  const cs=document.getElementById('companySwitch');
+  if(cs) cs.onchange=async()=>{const id=cs.value;localStorage.setItem('mandob_company',id);try{await req('POST','/auth/logout');}catch(e){}token=null;refreshToken=null;localStorage.removeItem(TOKEN_KEY);localStorage.removeItem(REFRESH_KEY);profile=null;page='dashboard';document.getElementById('app').innerHTML=loginView();bindLogin();const note=document.getElementById('loginErr');if(note)note.innerHTML=`<div class="ok">${t('سجّل الدخول بحساب تابع للشركة: ','Sign in with a user from: ')}${esc(companyName(id))}</div>`;};
+  renderPage();
+}
+
+const PAGES={};
+function renderPage(){ if(msgTimer){clearInterval(msgTimer);msgTimer=null;} const el=document.getElementById('content'); const fn=PAGES[page]||PAGES.dashboard; fn(el); }
+
+PAGES.dashboard=el=>{
+  el.innerHTML=`<div class="dash" id="dash"><div class="muted">${t('جارٍ التحميل…','Loading…')}</div></div>`;
+  Promise.all([req('GET','/reports/summary'),list('/orders?page=1&limit=10'),list('/trips?page=1&limit=10')]).then(([s,o,tr])=>{
+    const sum=s.data;
+    el.innerHTML=`<div class="dash">
+      <section class="cards">
+        <div class="stat">${icon('orders')}<span>${t('إجمالي الطلبات','Total Orders')}</span><strong>${sum.totals.orders}</strong></div>
+        <div class="stat">${icon('trips')}<span>${t('الرحلات النشطة','Active Trips')}</span><strong>${sum.totals.activeTrips}</strong></div>
+        <div class="stat">${icon('done')}<span>${t('أحداث التسليم','Delivery Events')}</span><strong>${sum.totals.deliveries}</strong></div>
+        <div class="stat">${icon('device')}<span>${t('الأجهزة النشطة','Active Devices')}</span><strong>${sum.totals.activeDevices}</strong></div>
+      </section>
+      <section class="grid">
+        <div class="card"><h3>${t('أحدث الطلبات','Recent Orders')}</h3><table><thead><tr><th>#</th><th>${t('العميل','Customer')}</th><th>${t('الحالة','Status')}</th></tr></thead><tbody>${o.items.map(x=>`<tr><td>${esc(x.orderNumber)}</td><td>${esc(x.customerName)}</td><td>${badge(x.status)}</td></tr>`).join('')||`<tr><td colspan="3" class="muted">${t('لا طلبات','No orders')}</td></tr>`}</tbody></table></div>
+        <div class="card"><h3>${t('الرحلات','Trips')}</h3><table><thead><tr><th>#</th><th>${t('الحالة','Status')}</th></tr></thead><tbody>${tr.items.map(x=>`<tr><td>${esc(x.tripNumber)}</td><td>${badge(x.status)}</td></tr>`).join('')||`<tr><td colspan="2" class="muted">${t('لا رحلات','No trips')}</td></tr>`}</tbody></table></div>
+      </section></div>`;
+  }).catch(e=>{el.innerHTML=`<div class="error">${esc(e.message)}</div>`;});
+};
+
+function dataTable(el,title,headers,rows,opts={}){
+  el.innerHTML=`<div class="card"><div class="row-between"><h3>${title}</h3>${opts.toolbar||''}</div>
+  <div class="table-wrap"><table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows||`<tr><td colspan="${headers.length}" class="muted">${t('لا بيانات','No data')}</td></tr>`}</tbody></table></div>
+  ${opts.footer||''}</div>`;
+}
+
+PAGES.orders=el=>{
+  let pg=1,tp=1,filter='';
+  const NEXT={PENDING:['IN_PROGRESS','REJECTED','POSTPONED'],IN_PROGRESS:['DELIVERED','REJECTED','POSTPONED'],POSTPONED:['IN_PROGRESS','REJECTED'],DELIVERED:['RETURNED'],REJECTED:[],RETURNED:[]};
+  async function load(){
+    const r=await list('/orders?page='+pg+'&limit=20'+(filter?'&status='+filter:''));
+    tp=r.pagination.totalPages||1;
+    const rows=r.items.map(o=>`<tr><td>${esc(o.orderNumber)}</td><td>${esc(o.customerName)}</td><td>${badge(o.status)}</td><td><div class="row">
+      <select data-status="${o.id}" data-ver="${o.version}"><option value="">${t('تغيير…','Change…')}</option>${(NEXT[o.status]||[]).map(s=>`<option value="${s}">${statusName(s)}</option>`).join('')}</select>
+      <button class="ghost" data-archive="${o.id}" data-ver="${o.version}">${t('أرشفة','Archive')}</button></div></td></tr>`).join('');
+    const toolbar=`<div class="row"><select id="of"><option value="">${t('كل الحالات','All statuses')}</option>${Object.keys(NEXT).map(s=>`<option value="${s}" ${filter===s?'selected':''}>${statusName(s)}</option>`).join('')}</select><button class="ghost" id="oAdd">${t('إضافة طلب','Add Order')}</button></div>`;
+    const footer=`<div class="row" style="margin-top:.75rem;justify-content:space-between"><button class="ghost" id="prev" ${pg<=1?'disabled':''}>${t('السابق','Prev')}</button><span class="muted">${t('صفحة','Page')} ${pg} / ${tp}</span><button class="ghost" id="next" ${pg>=tp?'disabled':''}>${t('التالي','Next')}</button></div>`;
+    dataTable(el,t('الطلبات','Orders'),['#',t('العميل','Customer'),t('الحالة','Status'),t('إجراءات','Actions')],rows,{toolbar,footer});
+    document.getElementById('of').onchange=e=>{filter=e.target.value;pg=1;load();};
+    document.getElementById('prev').onclick=()=>{pg--;load();};
+    document.getElementById('next').onclick=()=>{pg++;load();};
+    document.getElementById('oAdd').onclick=()=>openOrderForm(load);
+    el.querySelectorAll('[data-status]').forEach(sel=>sel.onchange=async e=>{if(!e.target.value)return;try{await req('POST',`/orders/${sel.dataset.status}/status`,{status:e.target.value,version:Number(sel.dataset.ver)});load();}catch(err){alert(err.message);}});
+    el.querySelectorAll('[data-archive]').forEach(b=>b.onclick=async()=>{try{await req('POST',`/orders/${b.dataset.archive}/archive`,{version:Number(b.dataset.ver)});load();}catch(err){alert(err.message);}});
+  }
+  load().catch(e=>{el.innerHTML=`<div class="error">${esc(e.message)}</div>`;});
+};
+function openOrderForm(done){
+  const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="modal-card card"><div class="modal-head"><h3>${t('إضافة طلب','Add Order')}</h3><button class="ghost" id="mclose">${t('إغلاق','Close')}</button></div>
+  <form class="form" id="ofm">
+    <label>Order Number<input name="orderNumber" required></label>
+    <label>${t('اسم العميل','Customer Name')}<input name="customerName" required></label>
+    <label>${t('الهاتف','Phone')}<input name="customerPhone" required></label>
+    <label>${t('العنوان','Address')}<input name="address" required></label>
+    <button type="submit">${t('إنشاء','Create')}</button></form></div>`;
+  document.body.appendChild(m);
+  m.querySelector('#mclose').onclick=()=>m.remove();
+  m.querySelector('#ofm').onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target);try{await req('POST','/orders',{orderNumber:fd.get('orderNumber'),customerName:fd.get('customerName'),customerPhone:fd.get('customerPhone'),address:fd.get('address')});m.remove();done();}catch(err){alert(err.message);}};
+}
+
+PAGES.trips=el=>{
+  let pg=1,tp=1;
+  async function load(){
+    const [t1,r,d,v]=await Promise.all([list('/trips?page='+pg+'&limit=20'),list('/representatives?page=1&limit=100'),list('/drivers?page=1&limit=100'),list('/vehicles?page=1&limit=100')]);
+    tp=t1.pagination.totalPages||1;
+    const rows=t1.items.map(x=>`<tr><td>${esc(x.tripNumber)}</td><td>${esc(x.representative?.employeeCode||'—')}</td><td>${esc(x.driver?.name||'—')}</td><td>${badge(x.status)}</td></tr>`).join('');
+    const toolbar=`<button class="ghost" id="tAdd">${t('إضافة رحلة','Add Trip')}</button>`;
+    const footer=`<div class="row" style="margin-top:.75rem;justify-content:space-between"><button class="ghost" id="prev" ${pg<=1?'disabled':''}>${t('السابق','Prev')}</button><span class="muted">${t('صفحة','Page')} ${pg} / ${tp}</span><button class="ghost" id="next" ${pg>=tp?'disabled':''}>${t('التالي','Next')}</button></div>`;
+    dataTable(el,t('الرحلات','Trips'),['#',t('المندوب','Rep'),t('السائق','Driver'),t('الحالة','Status')],rows,{toolbar,footer});
+    document.getElementById('prev').onclick=()=>{pg--;load();};document.getElementById('next').onclick=()=>{pg++;load();};
+    document.getElementById('tAdd').onclick=()=>openTripForm(r.items,d.items,v.items,load);
+  }
+  load().catch(e=>{el.innerHTML=`<div class="error">${esc(e.message)}</div>`;});
+};
+function openTripForm(reps,drivers,vehicles,done){
+  const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="modal-card card"><div class="modal-head"><h3>${t('إضافة رحلة','Add Trip')}</h3><button class="ghost" id="mclose">${t('إغلاق','Close')}</button></div>
+  <form class="form" id="tfm">
+    <label>Trip Number<input name="tripNumber" required></label>
+    <label>${t('المندوب','Representative')}<select name="representativeId" required><option value="">—</option>${reps.map(r=>`<option value="${r.id}">${esc(r.employeeCode)}</option>`).join('')}</select></label>
+    <label>${t('السائق','Driver')}<select name="driverId" required><option value="">—</option>${drivers.map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join('')}</select></label>
+    <label>${t('المركبة','Vehicle')}<select name="vehicleId" required><option value="">—</option>${vehicles.map(v=>`<option value="${v.id}">${esc(v.plateLetters)} ${esc(v.plateNumbers)}</option>`).join('')}</select></label>
+    <button type="submit">${t('إنشاء','Create')}</button></form></div>`;
+  document.body.appendChild(m);m.querySelector('#mclose').onclick=()=>m.remove();
+  m.querySelector('#tfm').onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target);try{await req('POST','/trips',{tripNumber:fd.get('tripNumber'),representativeId:fd.get('representativeId'),driverId:fd.get('driverId'),vehicleId:fd.get('vehicleId')});m.remove();done();}catch(err){alert(err.message);}};
+}
+
+PAGES.employees=el=>{
+  el.innerHTML=`<div class="stack"><div id="drv"></div><div id="rep"></div></div>`;
+  list('/drivers?page=1&limit=100').then(r=>{dataTable(document.getElementById('drv'),t('السائقون','Drivers'),['Name',t('الهاتف','Phone'),'Code'],r.items.map(d=>`<tr><td>${esc(d.name)}</td><td>${esc(d.phone)}</td><td>${esc(d.employeeCode)}</td></tr>`).join(''),{toolbar:`<button class="ghost" id="dAdd">${t('إضافة سائق','Add Driver')}</button>`});document.getElementById('dAdd').onclick=()=>openSimple('driver');});
+  list('/representatives?page=1&limit=100').then(r=>{dataTable(document.getElementById('rep'),t('المندوبون','Representatives'),['Code',t('الحالة','Status')],r.items.map(x=>`<tr><td>${esc(x.employeeCode)}</td><td>${esc(x.status)}</td></tr>`).join(''),{toolbar:`<button class="ghost" id="rAdd">${t('إضافة مندوب','Add Rep')}</button>`});document.getElementById('rAdd').onclick=()=>openSimple('rep');});
+};
+function openSimple(kind){
+  const isRep=kind==='rep';
+  const m=document.createElement('div');m.className='modal';
+  m.innerHTML=`<div class="modal-card card"><div class="modal-head"><h3>${isRep?t('إضافة مندوب','Add Rep'):t('إضافة سائق','Add Driver')}</h3><button class="ghost" id="mclose">${t('إغلاق','Close')}</button></div>
+  <form class="form" id="sfm">${isRep?`
+    <label>User ID (UUID)<input name="userId" required></label>
+    <label>Employee Code<input name="employeeCode" required></label>
+    <label>National ID<input name="nationalId"></label>`:`
+    <label>Name<input name="name" required></label>
+    <label>Phone<input name="phone" required></label>
+    <label>Employee Code<input name="employeeCode" required></label>
+    <label>License<input name="licenseNumber"></label>`}
+    <button type="submit">${t('إنشاء','Create')}</button></form></div>`;
+  document.body.appendChild(m);m.querySelector('#mclose').onclick=()=>m.remove();
+  m.querySelector('#sfm').onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target);const body=Object.fromEntries(fd.entries());try{await req('POST',isRep?'/representatives':'/drivers',body);m.remove();renderPage();}catch(err){alert(err.message);}};
+}
+
+PAGES.fleet=el=>{
+  list('/vehicles?page=1&limit=100').then(r=>{
+    dataTable(el,t('المركبات','Vehicles'),[t('الحروف','Letters'),t('الأرقام','Numbers'),t('النوع','Type')],r.items.map(v=>`<tr><td>${esc(v.plateLetters)}</td><td>${esc(v.plateNumbers)}</td><td>${esc(v.vehicleType)}</td></tr>`).join(''),{toolbar:`<button class="ghost" id="vAdd">${t('إضافة مركبة','Add Vehicle')}</button>`});
+    document.getElementById('vAdd').onclick=()=>{const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="modal-card card"><div class="modal-head"><h3>${t('إضافة مركبة','Add Vehicle')}</h3><button class="ghost" id="mclose">×</button></div><form class="form" id="vfm"><label>Letters<input name="plateLetters" required></label><label>Numbers<input name="plateNumbers" required></label><label>Type<input name="vehicleType" required></label><label>Year<input name="modelYear" type="number"></label><button type="submit">${t('إنشاء','Create')}</button></form></div>`;document.body.appendChild(m);m.querySelector('#mclose').onclick=()=>m.remove();m.querySelector('#vfm').onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target);try{await req('POST','/vehicles',{plateLetters:fd.get('plateLetters'),plateNumbers:fd.get('plateNumbers'),vehicleType:fd.get('vehicleType'),modelYear:Number(fd.get('modelYear'))||undefined});m.remove();renderPage();}catch(err){alert(err.message);}};};
+  });
+};
+
+PAGES.messages=el=>{
+  el.innerHTML=`<div class="stack"><div class="card" id="mc"></div><div class="card chat" id="chat" style="display:none"></div></div>`;
+  list('/orders?page=1&limit=100').then(r=>{
+    document.getElementById('mc').innerHTML=`<label>${t('الطلب','Order')}<select id="oselect"><option value="">—</option>${r.items.map(o=>`<option value="${o.id}">${esc(o.orderNumber)} — ${esc(o.customerName)}</option>`).join('')}</select></label><button class="ghost" id="markread" style="margin-top:.5rem;display:none">${t('تعليم كمقروء','Mark read')}</button>`;
+    const sel=document.getElementById('oselect');
+    sel.onchange=()=>{const id=sel.value;document.getElementById('markread').style.display=id?'inline-block':'none';if(id)startChat(id);else{document.getElementById('chat').style.display='none';if(msgTimer){clearInterval(msgTimer);msgTimer=null;}}};
+    document.getElementById('markread').onclick=async()=>{try{await req('POST',`/messages/orders/${sel.value}/read`);startChat(sel.value);}catch(e){alert(e.message);}};
+  });
+  async function startChat(id){
+    const chat=document.getElementById('chat');chat.style.display='block';
+    async function load(){const r=await list(`/messages/orders/${id}?page=1&limit=50`);chat.innerHTML=`<div class="chat-list">${r.items.map(m=>`<div class="chat-row"><span class="badge">${esc(m.messageType)}</span><span>${esc(m.content||'(attachment)')}</span><span class="muted">${new Date(m.clientCreatedAt).toLocaleString()}</span></div>`).join('')||`<div class="muted">${t('لا رسائل','No messages')}</div>`}</div><form class="form row" id="sform"><input id="mtext" placeholder="${t('اكتب رسالة','Type a message')}" style="flex:1"><button type="submit">${t('إرسال','Send')}</button></form>`;
+      document.getElementById('sform').onsubmit=async e=>{e.preventDefault();const txt=document.getElementById('mtext').value.trim();if(!txt)return;try{await req('POST','/messages',{orderId:id,messageType:'TEXT',content:txt,clientCreatedAt:new Date().toISOString(),idempotencyKey:crypto.randomUUID()});document.getElementById('mtext').value='';load();}catch(err){alert(err.message);}};
+    }
+    if(msgTimer){clearInterval(msgTimer);msgTimer=null;}
+    load();msgTimer=setInterval(load,msgInterval()*1000);
+  }
+};
+
+PAGES.files=el=>{
+  list('/documents?page=1&limit=100').then(r=>{
+    dataTable(el,t('الملفات','Files'),[t('الملف','File'),t('النوع','Type'),t('الحالة','Status')],r.items.map(d=>`<tr><td>${esc(d.fileName)}</td><td>${esc(d.mimeType)}</td><td>${esc(d.uploadStatus)}</td></tr>`).join(''));
+  });
+};
+
+PAGES.reports=el=>{
+  el.innerHTML=`<div class="stack" id="rep"></div>`;
+  req('GET','/reports/summary').then(s=>{const sum=s.data;document.getElementById('rep').innerHTML=`<section class="cards">
+    <div class="stat">${icon('orders')}<span>${t('الطلبات','Orders')}</span><strong>${sum.totals.orders}</strong></div>
+    <div class="stat">${icon('trips')}<span>${t('الرحلات','Trips')}</span><strong>${sum.totals.activeTrips}</strong></div>
+    <div class="stat">${icon('done')}<span>${t('التسليم','Deliveries')}</span><strong>${sum.totals.deliveries}</strong></div>
+    <div class="stat">${icon('device')}<span>${t('الأجهزة','Devices')}</span><strong>${sum.totals.activeDevices}</strong></div></section>
+    <div class="card"><h3>${t('تصدير','Export')}</h3><button id="exp">${t('تصدير الطلبات CSV','Export Orders CSV')}</button></div>`;
+    document.getElementById('exp').onclick=async()=>{const r=await list('/orders?page=1&limit=100');const rows=[['Order','Customer','Phone','Status'],...r.items.map(o=>[o.orderNumber,o.customerName,o.customerPhone,o.status])];const csv=rows.map(x=>x.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='orders.csv';a.click();};
+  });
+};
+
+PAGES.audit=el=>{list('/audit-logs?page=1&limit=100').then(r=>dataTable(el,t('سجل التدقيق','Audit Logs'),[t('الإجراء','Action'),t('الكيان','Entity'),t('التاريخ','Date')],r.items.map(a=>`<tr><td>${esc(a.action)}</td><td>${esc(a.entityType)}</td><td>${new Date(a.createdAt).toLocaleString()}</td></tr>`).join('')));};
+
+PAGES.users=el=>{
+  el.innerHTML=`<div class="stack"><div class="card"><h3>${t('إنشاء مستخدم','Create User')}</h3><form class="form" id="ufm">
+    <div class="form row"><label>Name<input name="name" required></label><label>Phone<input name="phone" required></label></div>
+    <div class="form row"><label>Username<input name="username" required></label><label>Password<input name="password" type="password" required minlength="6"></label>
+    <label>Role<select name="roleCode"><option>DELIVERY_REP</option><option>SUPERVISOR</option><option>SYSTEM_ADMIN</option></select></label></div>
+    <button type="submit">${t('إنشاء','Create')}</button></form></div><div id="ulist"></div></div>`;
+  document.getElementById('ufm').onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target);try{await req('POST','/users',Object.fromEntries(fd.entries()));e.target.reset();loadUsers();}catch(err){alert(err.message);}};
+  function loadUsers(){list('/users?page=1&limit=100').then(r=>dataTable(document.getElementById('ulist'),t('المستخدمون','Users'),['Name','Username','Phone','Role','Status'],r.items.map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(u.username)}</td><td>${esc(u.phone)}</td><td><span class="badge">${esc((u.roleId||'').slice(0,8))}</span></td><td>${esc(u.status)}</td></tr>`).join('')));}
+  loadUsers();
+};
+
+PAGES.settings=el=>{
+  el.innerHTML=`<div class="stack">
+    <div class="card"><h3>${t('إعدادات التطبيق','App Settings')}</h3><div class="form">
+      <label>${t('اللغة','Language')}<select id="langSel"><option value="ar" ${lang==='ar'?'selected':''}>العربية</option><option value="en" ${lang==='en'?'selected':''}>English</option></select></label>
+      <label>${t('معدل تحديث الرسائل (ثوانٍ)','Messages refresh (seconds)')}<select id="intSel">${[3,5,10,30].map(n=>`<option value="${n}" ${msgInterval()===n?'selected':''}>${n}</option>`).join('')}</select></label>
+    </div></div><div class="card"><h3>System Settings</h3><table id="sys"><tbody></tbody></table></div></div>`;
+  document.getElementById('langSel').onchange=e=>{lang=e.target.value;applyLang();renderShell();};
+  document.getElementById('intSel').onchange=e=>localStorage.setItem(MSG_INT,e.target.value);
+  req('GET','/system/settings').then(s=>{document.querySelector('#sys tbody').innerHTML=s.data.map(x=>`<tr><td>${esc(x.key)}</td><td>${esc(typeof x.value==='object'?JSON.stringify(x.value):x.value)}</td><td class="muted">${esc(x.description||'—')}</td></tr>`).join('');});
+};
+
+PAGES.companies=el=>{
+  el.innerHTML=`<div class="stack">
+    <div class="card"><h3>${t('إنشاء شركة','Create Company')}</h3><form class="form row" id="cfm">
+      <label>${t('اسم الشركة','Company Name')}<input name="name" required minlength="2"></label>
+      <label>${t('الحالة','Status')}<select name="isActive"><option value="true">${t('نشطة','Active')}</option><option value="false">${t('معطلة','Inactive')}</option></select></label>
+      <button type="submit">${t('إنشاء','Create')}</button></form></div>
+    <div id="clist"></div></div>`;
+  document.getElementById('cfm').onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target);try{await req('POST','/companies',{name:fd.get('name'),isActive:fd.get('isActive')==='true'});e.target.reset();await reload();load();}catch(err){alert(err.message);}};
+  async function reload(){companies=(await list('/companies?page=1&limit=100')).items;renderShell();}
+  function load(){list('/companies?page=1&limit=100').then(r=>{
+    companies=r.items;
+    dataTable(document.getElementById('clist'),t('الشركات','Companies'),[t('الاسم','Name'),t('الحالة','Status'),t('إجراءات','Actions')],r.items.map(c=>`<tr><td>${esc(c.name)}</td><td><span class="badge" data-s="${c.isActive?'DELIVERED':'RETURNED'}">${c.isActive?t('نشطة','Active'):t('معطلة','Inactive')}</span></td><td><div class="row">
+      <button class="ghost" data-toggle="${c.id}" data-active="${c.isActive}">${c.isActive?t('تعطيل','Deactivate'):t('تفعيل','Activate')}</button></div></td></tr>`).join(''));
+    document.querySelectorAll('[data-toggle]').forEach(b=>b.onclick=async()=>{try{await req('PATCH','/companies/'+b.dataset.toggle,{isActive:b.dataset.active!=='true'});await reload();load();}catch(err){alert(err.message);}});
+  });}
+  load();
+};
+
+boot();
+</script>
+</body>
+</html>

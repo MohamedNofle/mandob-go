@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://mandob_user:mandob_dev_password@localhost:5432/mandob_go?schema=public
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: mandob_user
+          POSTGRES_PASSWORD: mandob_dev_password
+          POSTGRES_DB: mandob_go
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U mandob_user -d mandob_go"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.0.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma client
+        run: pnpm --filter @mandob-go/api db:generate
+
+      - name: Typecheck
+        run: pnpm --filter @mandob-go/api typecheck
+
+      - name: Build
+        run: pnpm --filter @mandob-go/api build
+
+      - name: Apply migrations
+        run: pnpm --filter @mandob-go/api db:migrate:deploy
+
+      - name: Unit + schema tests
+        run: pnpm --filter @mandob-go/api test
+
+      - name: API e2e tests
+        run: pnpm --filter @mandob-go/api test:api
+
+      - name: Format check
+        run: pnpm format:check

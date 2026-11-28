@@ -1,0 +1,56 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.jks
+*.keystore
+
+# Build outputs
+dist/
+build/
+out/
+.next/
+coverage/
+
+# Flutter / Mobile
+apps/mobile/.dart_tool/
+apps/mobile/.flutter-plugins
+apps/mobile/.flutter-plugins-dependencies
+apps/mobile/build/
+apps/mobile/.packages
+
+# Logs & OS
+logs/
+*.log
+.DS_Store
+Thumbs.db
+
+# Local storage & backups
+storage/
+backups/
+*.sql.gz
+*.enc
+
+# Build artifacts / deliverables
+*.apk
+*.aab
+*.zip
+*.exe
+*.msi
+*.dmg
+*.AppImage
+*.reg
+
+# Local tooling
+tools/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/

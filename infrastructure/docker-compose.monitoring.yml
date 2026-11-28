@@ -1,0 +1,55 @@
+# Free, self-hosted monitoring stack (Prometheus + Grafana + Loki + Promtail).
+# Usage:
+#   docker compose -f infrastructure/docker-compose.prod.yml \
+#                  -f infrastructure/docker-compose.monitoring.yml up -d
+services:
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    container_name: mandob_prometheus
+    restart: unless-stopped
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - mandob_prom_data:/prometheus
+    ports:
+      - "9090:9090"
+
+  loki:
+    image: grafana/loki:3.1.0
+    container_name: mandob_loki
+    restart: unless-stopped
+    command: -config.file=/etc/loki/loki-config.yml
+    volumes:
+      - ./monitoring/loki-config.yml:/etc/loki/loki-config.yml:ro
+      - mandob_loki_data:/loki
+
+  promtail:
+    image: grafana/promtail:3.1.0
+    container_name: mandob_promtail
+    restart: unless-stopped
+    command: -config.file=/etc/promtail/promtail-config.yml
+    volumes:
+      - ./monitoring/promtail-config.yml:/etc/promtail/promtail-config.yml:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    container_name: mandob_grafana
+    restart: unless-stopped
+    depends_on:
+      - prometheus
+      - loki
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    ports:
+      - "3001:3000"
+    volumes:
+      - mandob_grafana_data:/var/lib/grafana
+
+volumes:
+  mandob_prom_data:
+    driver: local
+  mandob_loki_data:
+    driver: local
+  mandob_grafana_data:
+    driver: local
