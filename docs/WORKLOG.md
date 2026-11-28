@@ -182,3 +182,10 @@
 - **تحميل مرتبط بالإصدارات:** `config.js` يضبط `repo`/`apkUrl`/`desktopUrl`؛ الرابط التلقائي `releases/latest/download/app-release.apk`، ورسالة واضحة عند عدم الضبط.
 - **نشر مجاني:** `.github/workflows/pages.yml` (GitHub Pages)، و`landing/README.md` (Netlify Drop / Cloudflare Pages / خادم خاص)، و`infrastructure/publish.ps1` للنشر إلى GitHub، ونسخة جاهزة `MandobGO-Landing.zip`.
 - **التحقق:** خادم محلي (`serve`) أعاد 200 لكل من index/styles/app/config/icon/404؛ `prettier --check` نظيف.
+
+### 17:00 — إصدار v1.0.2 ونشر GitHub
+
+- **GitHub:** `MohamedNofle/mandob-go` — `main` منشور عبر MinGit، وCI/Landing/Release workflows تعمل.
+- **صفحة الهبوط:** `https://mohamednofle.github.io/mandob-go/` (200) و`config.js` يشير إلى `MohamedNofle/mandob-go`.
+- **الإصدار:** `v1.0.2` مع `app-release.apk` (50.3 MB)، `MandobGO-Setup-1.0.0.exe` (82.7 MB)، `MandobGO-Portable.exe` (82.4 MB)؛ رابط APK التلقائي يعمل (302).
+- **إصلاحات CI:** Dockerfile يولّد Prisma client قبل البناء، ووسم GHCR بأحرف صغيرة، ومسار مخرجات Desktop `release/`، وتحميل artifacts بفلتر `mandob-*`.
