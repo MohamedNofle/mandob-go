@@ -26,8 +26,8 @@ jobs:
           file: infrastructure/Dockerfile
           push: true
           tags: |
-            ghcr.io/${{ github.repository }}/mandob-api:${{ github.ref_name }}
-            ghcr.io/${{ github.repository }}/mandob-api:latest
+            ghcr.io/mohamednofle/mandob-go/mandob-api:${{ github.ref_name }}
+            ghcr.io/mohamednofle/mandob-go/mandob-api:latest
 
   desktop:
     runs-on: windows-latest
@@ -47,8 +47,8 @@ jobs:
         with:
           name: mandob-desktop
           path: |
-            apps/desktop/dist_electron/*.exe
-            apps/desktop/dist_electron/*.yml
+            apps/desktop/release/*.exe
+            apps/desktop/release/*.yml
 
   mobile:
     runs-on: ubuntu-latest

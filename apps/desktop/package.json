@@ -20,6 +20,9 @@
       "electron/**/*",
       "package.json"
     ],
+    "directories": {
+      "output": "release"
+    },
     "win": {
       "icon": "build/icon.ico",
       "target": [
