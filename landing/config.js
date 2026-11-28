@@ -1,6 +1,6 @@
 window.MANDOB_CONFIG = {
   // GitHub repo used for free hosting + releases (owner/name).
-  repo: 'your-org/mandob-go',
+  repo: 'MohamedNofle/mandob-go',
   // Direct release asset URLs (optional; leave empty to use latest release).
   apkUrl: '',
   desktopUrl: '',
